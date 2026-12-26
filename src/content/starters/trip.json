@@ -1,0 +1,28 @@
+{
+  "title": "Plan a trip",
+  "about": "Days, places, and the argument about the museum, all in 1 place.",
+  "things": [
+    {"text": "The trip", "at": [40, 20], "size": "xl", "tilt": -1},
+    {"text": "5 days, 3 friends, 1 small car", "at": [60, 120], "ink": "blue", "example": true},
+    {"id": "d1", "text": "Day 1", "at": [40, 230], "size": "l"},
+    {"id": "d2", "text": "Day 2", "at": [320, 226], "size": "l", "tilt": 1},
+    {"id": "d3", "text": "Day 3", "at": [600, 232], "size": "l"},
+    {"id": "d4", "text": "Day 4", "at": [880, 226], "size": "l", "tilt": -1},
+    {"id": "d5", "text": "Day 5", "at": [1160, 230], "size": "l"},
+    {"text": "drive to the coast", "at": [46, 296], "example": true},
+    {"text": "tide pools, 6:12 am", "at": [326, 292], "ink": "green", "example": true},
+    {"text": "museum", "at": [610, 298], "struck": true, "example": true},
+    {"text": "nap on the beach", "at": [604, 340], "ink": "green", "tilt": -1, "example": true},
+    {"text": "lighthouse, 214 steps", "at": [886, 292], "example": true},
+    {"text": "home by dinner", "at": [1166, 296], "example": true},
+    {"text": "Must see", "at": [40, 480], "size": "l", "ink": "green"},
+    {"text": "the pie place", "at": [46, 546], "ink": "green", "example": true},
+    {"text": "seals??", "at": [190, 548], "ink": "green", "tilt": -3, "example": true},
+    {"text": "Pack", "at": [480, 480], "size": "l"},
+    {"text": "towels x3", "at": [486, 546], "example": true},
+    {"text": "NOT the ukulele", "at": [490, 588], "ink": "red", "example": true},
+    {"text": "Money", "at": [880, 480], "size": "l", "ink": "red"},
+    {"text": "$120 each, gas included", "at": [886, 546], "example": true},
+    {"text": "Remy owes $14 from last time", "at": [890, 588], "size": "s", "ink": "red", "example": true}
+  ]
+}

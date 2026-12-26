@@ -1,0 +1,102 @@
+{
+  "snow-house": {
+    "file": "snow-house",
+    "alt": "A yellow wooden house with a round tower, alone in deep snow",
+    "width": 960,
+    "height": 1200,
+    "title": "Elegant house under snow (Unsplash)",
+    "author": "Nathan Walker",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Elegant_house_under_snow_(Unsplash).jpg"
+  },
+  "snow-street": {
+    "file": "snow-street",
+    "alt": "Parked cars buried in snow along a street of brick row houses",
+    "width": 960,
+    "height": 640,
+    "title": "Snow covered road (Unsplash)",
+    "author": "Todd Torabi",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Snow_covered_road_(Unsplash).jpg"
+  },
+  "cactus-sunset": {
+    "file": "cactus-sunset",
+    "alt": "A hillside of cholla cactus lit from behind by a low sun",
+    "width": 960,
+    "height": 640,
+    "title": "Sunset over a cactus field (Unsplash)",
+    "author": "Demi DeHerrera",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_over_a_cactus_field_(Unsplash).jpg"
+  },
+  "blue-water": {
+    "file": "blue-water",
+    "alt": "Small blue waves on open water",
+    "width": 960,
+    "height": 640,
+    "title": "Blue water ripples (Unsplash)",
+    "author": "Jonas Verstuyft",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_water_ripples_(Unsplash).jpg"
+  },
+  "theater-seats": {
+    "file": "theater-seats",
+    "alt": "Rows of empty black theater seats",
+    "width": 960,
+    "height": 640,
+    "title": "Movie theater seats (Unsplash)",
+    "author": "Elijah Flores",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Movie_theater_seats_(Unsplash).jpg"
+  },
+  "truss-road": {
+    "file": "truss-road",
+    "alt": "View down the road through a steel truss bridge",
+    "width": 960,
+    "height": 640,
+    "title": "Steel bridge on Alaska Highway (Unsplash)",
+    "author": "Greg Sellentin",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Steel_bridge_on_Alaska_Highway_(Unsplash).jpg"
+  },
+  "trestle": {
+    "file": "trestle",
+    "alt": "A steel bridge on tall legs over a wooded valley",
+    "width": 960,
+    "height": 640,
+    "title": "Old steel bridge (Unsplash)",
+    "author": "Ashley Knedler",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Old_steel_bridge_(Unsplash).jpg"
+  },
+  "bread-hands": {
+    "file": "bread-hands",
+    "alt": "Hands holding a round loaf with a cross cut in the crust",
+    "width": 960,
+    "height": 640,
+    "title": "Man holding bread (Unsplash)",
+    "author": "Kate Remmer",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Man_holding_bread_(Unsplash).jpg"
+  },
+  "bread-racks": {
+    "file": "bread-racks",
+    "alt": "Loaves cooling on wooden shelves in a dark cupboard",
+    "width": 960,
+    "height": 640,
+    "title": "Loaves of Bread (Unsplash)",
+    "author": "Clark Young",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg"
+  },
+  "flour-bowl": {
+    "file": "flour-bowl",
+    "alt": "A hand lifting wet dough out of a glass bowl",
+    "width": 960,
+    "height": 1200,
+    "title": "Making Bread (Unsplash)",
+    "author": "Gaelle Marcel",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Making_Bread_(Unsplash).jpg"
+  }
+}

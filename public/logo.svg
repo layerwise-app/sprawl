@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Sprawl">
+  <!-- A scribble that settles into 2 ruled lines. -->
+  <rect width="1024" height="1024" fill="#BE0F19"/>
+  <g fill="none" stroke="#fff" stroke-width="96" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M178 352 Q262 292 336 172 Q300 330 304 462 Q428 326 530 158 Q486 340 488 488 Q612 356 712 190 Q676 326 684 446 Q772 372 846 268"/>
+    <path d="M178 666 H846"/>
+    <path d="M178 846 H610"/>
+  </g>
+</svg>

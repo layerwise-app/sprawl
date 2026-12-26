@@ -1,210 +1,98 @@
-import { useState } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Field, FormPage } from '~/components/Page';
+import { config } from '~/config';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot
-} from '~/components/ui/input-otp';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/forgot-password')({
-  head: () => seo({ title: 'Reset your password', noindex: true }),
-  component: ForgotPasswordPage
+  head: () => seo({ title: `Reset your ${config.name} password`, noindex: true }),
+  component: Forgot
 });
 
-function ForgotPasswordPage() {
+function Forgot() {
   const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const passwordsMatch = password === confirmPassword;
-
-  const requestReset = useMutation({
+  const send = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.emailOtp.requestPasswordReset({
-        email
-      });
-      if (error) throw new Error(error.message ?? 'Failed to send reset code');
+      const { error } = await authClient.emailOtp.requestPasswordReset({ email });
+      if (error) throw new Error('The code couldn’t be sent. Try again tomorrow, or in a few minutes.');
     }
   });
-
-  const resetPassword = useMutation({
+  const reset = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.emailOtp.resetPassword({
-        email,
-        otp,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to reset password');
+      const { error } = await authClient.emailOtp.resetPassword({ email, otp: code.trim(), password });
+      if (error)
+        throw new Error(
+          error.code === 'PASSWORD_TOO_SHORT'
+            ? 'Use 8 or more characters.'
+            : 'That code didn’t work. Codes last 5 minutes; ask for a new one if yours is older.'
+        );
     },
     onSuccess: () => track('password_reset_completed')
   });
-
-  if (resetPassword.isSuccess) {
+  if (reset.isSuccess)
     return (
-      <div className='flex min-h-svh items-center justify-center p-4'>
-        <Card className='w-full max-w-sm'>
-          <CardHeader>
-            <CardTitle>Password reset</CardTitle>
-            <CardDescription>
-              Your password has been updated. You can now sign in.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className='w-full'>
-              <Link to='/sign-in'>Back to sign in</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <FormPage title='Your password is changed'>
+        <p>Use the new one from now on.</p>
+        <Link to='/sign-in'>Sign in</Link>
+      </FormPage>
     );
-  }
-
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            We’ll send a six-digit reset code to your email.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='flex flex-col gap-4'>
+    <FormPage title='Reset your password'>
+      {send.isSuccess ? (
+        <>
+          <p>If {email} has an account, a 6-digit code is on its way. It lasts 5 minutes.</p>
           <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              setOtp('');
-              resetPassword.reset();
-              requestReset.mutate();
+            onSubmit={(e) => {
+              e.preventDefault();
+              reset.mutate();
             }}
           >
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='email'>Email</Label>
-              <div className='flex gap-2'>
-                <Input
-                  id='email'
-                  type='email'
-                  autoComplete='email'
-                  required
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setOtp('');
-                    requestReset.reset();
-                    resetPassword.reset();
-                  }}
-                />
-                <Button type='submit' disabled={requestReset.isPending}>
-                  {requestReset.isPending
-                    ? 'Sending…'
-                    : requestReset.isSuccess
-                      ? 'Resend code'
-                      : 'Send code'}
-                </Button>
-              </div>
-            </div>
-            {requestReset.error ? (
-              <p className='text-sm text-destructive'>
-                {requestReset.error.message}
+            <Field label='Code' id='code' className='code' inputMode='numeric' autoComplete='one-time-code' pattern='\s*\d{6}\s*' maxLength={8} required value={code} onChange={(e) => setCode(e.target.value)} />
+            <Field label='New password, 8 or more characters' id='password' type='password' autoComplete='new-password' minLength={8} maxLength={128} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            {reset.error && (
+              <p className='wrong' role='alert'>
+                {reset.error.message}
               </p>
-            ) : null}
+            )}
+            <button type='submit' className='word solid' disabled={reset.isPending}>
+              Change password
+            </button>
           </form>
-          {requestReset.isSuccess ? (
-            <form
-              className='flex flex-col gap-4'
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!passwordsMatch) return;
-                resetPassword.mutate();
-              }}
-            >
-              <p className='text-sm text-muted-foreground'>
-                Enter the code sent to {email} and choose a new password.
+          <p className='after'>
+            <button type='button' className='word lined' disabled={send.isPending} onClick={() => send.mutate()}>
+              Send a new code
+            </button>
+          </p>
+        </>
+      ) : (
+        <>
+          <p>We’ll send a 6-digit code to your address.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send.mutate();
+            }}
+          >
+            <Field label='Email' id='email' type='email' autoComplete='email' required value={email} onChange={(e) => setEmail(e.target.value)} />
+            {send.error && (
+              <p className='wrong' role='alert'>
+                {send.error.message}
               </p>
-              <InputOTP
-                maxLength={6}
-                value={otp}
-                onChange={(value) => {
-                  setOtp(value);
-                  resetPassword.reset();
-                }}
-              >
-                <InputOTPGroup>
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              <div className='flex flex-col gap-2'>
-                <Label htmlFor='password'>New password</Label>
-                <Input
-                  id='password'
-                  type='password'
-                  autoComplete='new-password'
-                  minLength={8}
-                  required
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    resetPassword.reset();
-                  }}
-                />
-              </div>
-              <div className='flex flex-col gap-2'>
-                <Label htmlFor='confirm-password'>Confirm new password</Label>
-                <Input
-                  id='confirm-password'
-                  type='password'
-                  autoComplete='new-password'
-                  minLength={8}
-                  required
-                  aria-invalid={confirmPassword ? !passwordsMatch : undefined}
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value);
-                    resetPassword.reset();
-                  }}
-                />
-                {confirmPassword && !passwordsMatch ? (
-                  <p className='text-sm text-destructive'>
-                    Passwords do not match.
-                  </p>
-                ) : null}
-              </div>
-              {resetPassword.error ? (
-                <p className='text-sm text-destructive'>
-                  {resetPassword.error.message}
-                </p>
-              ) : null}
-              <Button
-                type='submit'
-                disabled={
-                  otp.length < 6 || !passwordsMatch || resetPassword.isPending
-                }
-              >
-                {resetPassword.isPending ? 'Resetting…' : 'Reset password'}
-              </Button>
-            </form>
-          ) : null}
-          <Button variant='link' asChild className='h-auto p-0'>
+            )}
+            <button type='submit' className='word solid' disabled={send.isPending}>
+              Send the code
+            </button>
+          </form>
+          <p className='after'>
             <Link to='/sign-in'>Back to sign in</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+          </p>
+        </>
+      )}
+    </FormPage>
   );
 }

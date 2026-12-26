@@ -1,4 +1,11 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex
+} from 'drizzle-orm/sqlite-core';
 
 // Better Auth tables. After adding an auth plugin, run
 // `pnpm run auth:generate --yes`, copy only its new tables and columns from the
@@ -73,15 +80,142 @@ export const verification = sqliteTable('verification', {
   )
 });
 
-// Define your own tables below, then run `pnpm run db:generate` to create a
-// migration. Migrations are applied to the production D1 database on publish.
-//
-// Example:
-//
-// export const posts = sqliteTable('posts', {
-//   id: integer('id').primaryKey({ autoIncrement: true }),
-//   title: text('title').notNull(),
-//   createdAt: integer('created_at', { mode: 'timestamp' })
-//     .notNull()
-//     .$defaultFn(() => new Date()),
-// });
+// Board tables. src/server/boards.server.ts is the only code that reads or
+// writes them, and it checks the board and the link on every request.
+
+export const board = sqliteTable(
+  'board',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    /** The number of the board's last change. */
+    seq: integer('seq').notNull().default(0),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (t) => [index('board_owner_idx').on(t.ownerId, t.updatedAt)]
+);
+
+/** Each thing as it is now, with when and by whom each part last changed. */
+export const item = sqliteTable(
+  'item',
+  {
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    data: text('data').notNull(),
+    versions: text('versions').notNull(),
+    seq: integer('seq').notNull()
+  },
+  (t) => [primaryKey({ columns: [t.boardId, t.id] })]
+);
+
+/** What changed, in order, so browsers can ask for changes since a number. */
+export const change = sqliteTable(
+  'change',
+  {
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    /** Made by the browser, so a repeated request counts once. */
+    batch: text('batch').notNull(),
+    visitorId: text('visitor_id').notNull(),
+    patches: text('patches').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (t) => [
+    // 2 requests at once can't both take the same number.
+    primaryKey({ columns: [t.boardId, t.seq] }),
+    uniqueIndex('change_batch_idx').on(t.boardId, t.batch)
+  ]
+);
+
+export const link = sqliteTable(
+  'link',
+  {
+    id: text('id').primaryKey(),
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    role: text('role').$type<'look' | 'edit'>().notNull(),
+    /** 128 random bits, in hex. */
+    token: text('token').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    /** Set when the link was turned off or replaced. */
+    offAt: integer('off_at', { mode: 'timestamp_ms' })
+  },
+  (t) => [
+    uniqueIndex('link_token_idx').on(t.token),
+    index('link_board_idx').on(t.boardId)
+  ]
+);
+
+/** Someone's browser on a board, with or without an account. */
+export const visitor = sqliteTable(
+  'visitor',
+  {
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    /** Hash of a secret that only that browser has. */
+    secret: text('secret').notNull(),
+    linkId: text('link_id').references(() => link.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    ink: text('ink').notNull(),
+    trail: text('trail').notNull().default('[]'),
+    seenAt: integer('seen_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (t) => [
+    primaryKey({ columns: [t.boardId, t.id] }),
+    index('visitor_seen_idx').on(t.boardId, t.seenAt)
+  ]
+);
+
+export const photo = sqliteTable(
+  'photo',
+  {
+    id: text('id').primaryKey(),
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** Key in Layerwise Storage. */
+    storageKey: text('storage_key').notNull(),
+    contentType: text('content_type').notNull(),
+    bytes: integer('bytes').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (t) => [index('photo_board_idx').on(t.boardId)]
+);
+
+/** Invitations sent by email, 1 row for each. */
+export const invitation = sqliteTable(
+  'invitation',
+  {
+    id: text('id').primaryKey(),
+    boardId: text('board_id')
+      .notNull()
+      .references(() => board.id, { onDelete: 'cascade' }),
+    linkId: text('link_id')
+      .notNull()
+      .references(() => link.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    day: text('day').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+  },
+  (t) => [index('invitation_board_idx').on(t.boardId, t.day)]
+);
+
+/** How many emails the app sent on each day (UTC). */
+export const emailDay = sqliteTable('email_day', {
+  day: text('day').primaryKey(),
+  sent: integer('sent').notNull()
+});

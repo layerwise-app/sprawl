@@ -1,0 +1,27 @@
+{
+  "title": "Why did it break?",
+  "about": "Follow a problem back to where it started, 1 “because” at a time.",
+  "things": [
+    {"id": "what", "text": "What happened", "at": [40, 40], "size": "l", "ink": "red"},
+    {"id": "w", "text": "The freezer thawed on Sunday. $900 of ice cream.", "at": [44, 104], "ink": "red", "around": "box", "wrap": 260, "example": true},
+    {"id": "b1", "text": "because", "at": [400, 60], "size": "l", "tilt": -2},
+    {"id": "c1", "text": "the plug was out", "at": [404, 126], "example": true},
+    {"id": "b2", "text": "because", "at": [680, 60], "size": "l", "tilt": 1},
+    {"id": "c2", "text": "the mop bucket pulled it", "at": [684, 126], "example": true},
+    {"id": "b3", "text": "because", "at": [980, 60], "size": "l"},
+    {"id": "c3", "text": "the only outlet is by the sink", "at": [984, 126], "wrap": 200, "example": true},
+    {"arrow": ["w", "c1"], "ink": "red", "example": true},
+    {"arrow": ["c1", "c2"], "ink": "red", "example": true},
+    {"arrow": ["c2", "c3"], "ink": "red", "example": true},
+    {"text": "What we thought first", "at": [40, 320], "size": "l", "ink": "blue"},
+    {"text": "power cut", "at": [50, 386], "struck": true, "example": true},
+    {"text": "old freezer", "at": [54, 428], "struck": true, "example": true},
+    {"text": "ghosts (Pat)", "at": [196, 392], "ink": "green", "tilt": -3, "example": true},
+    {"id": "fix", "text": "What we change", "at": [560, 320], "size": "l", "ink": "green"},
+    {"text": "new outlet, high on the wall", "at": [566, 386], "ink": "green", "example": true},
+    {"text": "alarm that calls Pat", "at": [570, 428], "ink": "green", "tilt": 1, "example": true},
+    {"text": "who: Sam, by Friday", "at": [574, 470], "example": true},
+    {"text": "How we’ll know it worked", "at": [1000, 320], "size": "l"},
+    {"text": "30 days without a thaw", "at": [1006, 386], "example": true}
+  ]
+}

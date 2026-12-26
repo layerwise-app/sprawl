@@ -1,84 +1,81 @@
 /*
- * Design system: colors, fonts, spacing, radius, and shadows for this project.
- * Managed by Layerwise when the project uses a team design system; updates
- * replace this file. Put project-specific overrides in app.css.
+ * Sprawl's design system: a real enamel whiteboard, 4 dry-erase markers, and an
+ * aluminum rail. Everything is flat color. There are no gradients, no blurred
+ * shadows, and no round pills; depth comes from hard edges, like metal and
+ * enamel in even light.
+ *
+ * src/config.ts holds the same colors for the canvas, exports, and emails, and
+ * sets the --ink-* and surface tokens again when the app starts, so changing
+ * them there is enough.
  */
 
-@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/archivo';
 
 :root {
-  --font-body: 'Outfit Variable', sans-serif;
-  --font-display: 'Outfit Variable', sans-serif;
+  --font-body: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-size: 1rem;
-  --font-weight-body: 400;
-  --font-weight-heading: 600;
+  --font-weight-body: 430;
+  --font-weight-heading: 680;
   --letter-spacing: 0em;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(50% 0.134 242.749);
-  --primary-foreground: #fff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --spacing: 0.25rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(50% 0.134 242.749);
-  --sidebar-primary-foreground: #fff;
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(74.6% 0.16 232.661);
-  --primary-foreground: oklch(29.3% 0.066 243.157);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(74.6% 0.16 232.661);
-  --sidebar-primary-foreground: oklch(29.3% 0.066 243.157);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Surfaces */
+  --enamel: #f4f8fa;
+  --gloss: #fbfdfe;
+  --aluminum: #d5dadd;
+  --aluminum-light: #eef1f2;
+  --aluminum-dark: #8e979d;
+  --line: #c3cbd0;
+
+  /* Ink */
+  --ink-black: #17191c;
+  --ink-blue: #0b3fa6;
+  --ink-red: #be0f19;
+  --ink-green: #00642d;
+  --quiet: #4f5a62;
+
+  --background: var(--enamel);
+  --foreground: var(--ink-black);
+  --card: #ffffff;
+  --card-foreground: var(--ink-black);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink-black);
+  --primary: var(--ink-black);
+  --primary-foreground: #ffffff;
+  --secondary: var(--aluminum-light);
+  --secondary-foreground: var(--ink-black);
+  --muted: var(--aluminum-light);
+  --muted-foreground: var(--quiet);
+  --accent: var(--aluminum-light);
+  --accent-foreground: var(--ink-black);
+  --destructive: var(--ink-red);
+  --border: var(--line);
+  --input: var(--aluminum-dark);
+  --ring: var(--ink-blue);
+  --chart-1: var(--ink-black);
+  --chart-2: var(--ink-blue);
+  --chart-3: var(--ink-red);
+  --chart-4: var(--ink-green);
+  --chart-5: var(--quiet);
+
+  --radius: 0.1875rem;
+  --spacing: 0.25rem;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 3px 4px 0 rgb(23 25 28 / 0.12);
+  --shadow-lg: 3px 4px 0 rgb(23 25 28 / 0.12);
+  --shadow-xl: 4px 5px 0 rgb(23 25 28 / 0.14);
+  --shadow-2xl: 4px 5px 0 rgb(23 25 28 / 0.14);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink-black);
+  --sidebar-primary: var(--ink-black);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--aluminum-light);
+  --sidebar-accent-foreground: var(--ink-black);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--ink-blue);
 }

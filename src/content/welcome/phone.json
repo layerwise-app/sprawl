@@ -1,0 +1,31 @@
+{
+  "title": "The first board",
+  "about": "Draw at once, without an account.",
+  "drawings": {
+    "drum": "2,10 24,2 48,9 26,17 2,10 | 2,10 4,36 26,44 47,35 48,9 | 8,-12 26,6 | 46,-10 32,5"
+  },
+  "things": [
+    {"id": "make", "text": "Make a mess.", "at": [34, 20], "size": "xl", "tilt": -2},
+    {"id": "tidy", "text": "Then press Tidy.", "at": [120, 126], "size": "l", "ink": "red", "tilt": 1},
+    {"text": "pick up a marker and draw anywhere", "at": [40, 196], "ink": "blue", "wrap": 250, "tilt": -1},
+    {"id": "sale", "text": "Yard sale", "at": [46, 316], "size": "l", "tilt": -3},
+    {"text": "May 16, 8 to noon", "at": [34, 380]},
+    {"text": "lemonade: Ruby", "at": [50, 422], "ink": "green", "tilt": 1},
+    {"text": "$20 in quarters", "at": [38, 464]},
+    {"text": "sell the piano", "at": [46, 506], "struck": true},
+    {"id": "drums", "text": "sell the drums", "at": [42, 546], "ink": "red", "tilt": 2},
+    {"draw": "drum", "at": [196, 514], "shows": "A drum", "ink": "red"},
+    {"id": "signs", "text": "signs on 3 corners", "at": [60, 680], "tilt": -1},
+    {"text": "cardboard!!", "at": [52, 722], "size": "s", "ink": "blue"},
+    {"text": "borrow tables from Lou", "at": [46, 756], "ink": "blue"},
+    {"id": "rain", "text": "if it rains?", "at": [330, 372], "ink": "red", "around": "oval", "tilt": -2},
+    {"id": "garage", "text": "garage", "at": [400, 494]},
+    {"text": "or the 23rd", "at": [404, 536], "tilt": 2},
+    {"arrow": ["drums", "signs"], "bend": 0.22},
+    {"arrow": ["rain", "garage"], "ink": "red"},
+    {"id": "left", "text": "leftovers", "at": [340, 620], "size": "l", "ink": "green", "tilt": 2},
+    {"text": "books to the library", "at": [330, 682], "ink": "green"},
+    {"text": "lamp → Aunt Jo (sorry Jo)", "at": [336, 722], "wrap": 220, "tilt": -1},
+    {"id": "hold", "text": "hold a smudge and the ink comes back", "at": [356, 226], "size": "s", "wrap": 170, "tilt": 2}
+  ]
+}

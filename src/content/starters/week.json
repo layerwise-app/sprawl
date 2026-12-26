@@ -1,0 +1,27 @@
+{
+  "title": "Plan the week",
+  "about": "5 days, 1 list of loose ends, and what matters most.",
+  "things": [
+    {"text": "This week", "at": [40, 20], "size": "xl", "tilt": -1},
+    {"text": "The 1 thing that matters", "at": [560, 42], "size": "l", "ink": "red"},
+    {"text": "Finish the grant report", "at": [576, 104], "ink": "red", "around": "box", "tilt": -1, "example": true},
+    {"text": "Monday", "at": [40, 220], "size": "l", "tilt": -1},
+    {"text": "Tuesday", "at": [300, 216], "size": "l"},
+    {"text": "Wednesday", "at": [560, 222], "size": "l", "tilt": 1},
+    {"text": "Thursday", "at": [860, 216], "size": "l"},
+    {"text": "Friday", "at": [1120, 220], "size": "l", "tilt": -1},
+    {"text": "call the printer", "at": [46, 286], "example": true},
+    {"text": "numbers from Kai", "at": [42, 328], "tilt": 1, "example": true},
+    {"text": "write part 1", "at": [306, 284], "example": true},
+    {"text": "dentist 3 pm", "at": [310, 326], "ink": "blue", "example": true},
+    {"text": "write part 2", "at": [566, 288], "example": true},
+    {"text": "swap with Jo?", "at": [570, 330], "struck": true, "example": true},
+    {"text": "read it out loud", "at": [866, 284], "ink": "green", "tilt": -1, "example": true},
+    {"text": "send it!!", "at": [1126, 286], "ink": "red", "example": true},
+    {"text": "pizza", "at": [1130, 328], "ink": "green", "example": true},
+    {"text": "Loose ends", "at": [40, 480], "size": "l", "ink": "blue"},
+    {"text": "bike tire", "at": [50, 546], "example": true},
+    {"text": "Mia’s birthday: a kite?", "at": [46, 588], "ink": "blue", "example": true},
+    {"text": "return the drill", "at": [200, 548], "tilt": 2, "example": true}
+  ]
+}

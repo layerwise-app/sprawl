@@ -1,0 +1,26 @@
+{
+  "title": "Start a project",
+  "about": "Who it’s for, what done looks like, and what could go wrong, before anyone begins.",
+  "things": [
+    {"text": "Project:", "at": [40, 20], "size": "xl"},
+    {"text": "community tool shed", "at": [330, 42], "size": "l", "ink": "blue", "example": true},
+    {"text": "Who is it for?", "at": [40, 160], "size": "l"},
+    {"text": "people on our 6 blocks", "at": [46, 226], "example": true},
+    {"text": "renters without a garage", "at": [50, 268], "tilt": 1, "example": true},
+    {"text": "Done means", "at": [480, 160], "size": "l", "ink": "green"},
+    {"text": "open Saturdays by June 6", "at": [486, 226], "ink": "green", "example": true},
+    {"text": "50 tools, all labeled", "at": [490, 268], "ink": "green", "example": true},
+    {"text": "Not doing", "at": [920, 160], "size": "l", "ink": "red"},
+    {"text": "power saws", "at": [926, 226], "struck": true, "example": true},
+    {"text": "delivery", "at": [930, 268], "struck": true, "example": true},
+    {"text": "Who does what", "at": [40, 400], "size": "l"},
+    {"text": "Bea: the shed", "at": [46, 466], "example": true},
+    {"text": "Luis: the list", "at": [50, 508], "tilt": -1, "example": true},
+    {"text": "Tam: tells everyone", "at": [48, 550], "example": true},
+    {"text": "What could go wrong", "at": [480, 400], "size": "l", "ink": "red"},
+    {"text": "nobody returns the ladder", "at": [486, 466], "ink": "red", "example": true},
+    {"text": "rain gets in", "at": [490, 508], "ink": "red", "tilt": 1, "example": true},
+    {"id": "first", "text": "First step", "at": [920, 400], "size": "l", "ink": "blue"},
+    {"text": "ask the church about the lot, by May 9", "at": [926, 466], "ink": "blue", "around": "box", "wrap": 240, "example": true}
+  ]
+}

@@ -1,135 +1,73 @@
-import { useState } from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Field, FormPage } from '~/components/Page';
+import { config } from '~/config';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/sign-up')({
-  head: () => seo({ title: 'Create an account', noindex: true }),
-  component: SignUpPage
+  head: () => seo({ title: `Create a ${config.name} account`, noindex: true }),
+  component: SignUp
 });
 
-function SignUpPage() {
+function SignUp() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const passwordsMatch = password === confirmPassword;
-
   const signUp = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.signUp.email({
-        name,
-        email,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to create account');
+      const { error } = await authClient.signUp.email({ name, email, password });
+      if (error)
+        throw new Error(
+          error.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' || error.code === 'USER_ALREADY_EXISTS'
+            ? 'There’s already an account with this email. Sign in instead.'
+            : (error.message ?? 'The account couldn’t be made. Try again.')
+        );
+      // The account works right away; the code only confirms the address.
+      await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' }).catch(() => {});
     },
     onSuccess: () => {
       track('signup_completed', { method: 'password' });
-      return navigate({ to: '/dashboard' });
+      return navigate({ to: '/confirm-email', search: { sent: true } });
     }
   });
-
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Create an account</CardTitle>
-          <CardDescription>
-            Sign up with your email and password.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!passwordsMatch) return;
-              signUp.mutate();
-            }}
-          >
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='name'>Name</Label>
-              <Input
-                id='name'
-                autoComplete='name'
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='email'>Email</Label>
-              <Input
-                id='email'
-                type='email'
-                autoComplete='email'
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='password'>Password</Label>
-              <Input
-                id='password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </div>
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='confirm-password'>Confirm password</Label>
-              <Input
-                id='confirm-password'
-                type='password'
-                autoComplete='new-password'
-                minLength={8}
-                required
-                aria-invalid={confirmPassword ? !passwordsMatch : undefined}
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-              />
-              {confirmPassword && !passwordsMatch ? (
-                <p className='text-sm text-destructive'>
-                  Passwords do not match.
-                </p>
-              ) : null}
-            </div>
-            {signUp.error ? (
-              <p className='text-sm text-destructive'>{signUp.error.message}</p>
-            ) : null}
-            <Button
-              type='submit'
-              disabled={!passwordsMatch || signUp.isPending}
-            >
-              {signUp.isPending ? 'Creating account…' : 'Create account'}
-            </Button>
-            <p className='text-center text-sm text-muted-foreground'>
-              Already have an account?{' '}
-              <Link to='/sign-in' className='underline'>
-                Sign in
-              </Link>
-            </p>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <FormPage title='Create an account'>
+      <p>It adds your other devices and shared boards. Every board in this browser comes along.</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          signUp.mutate();
+        }}
+      >
+        <Field label='Name' id='name' autoComplete='name' required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label='Email' id='email' type='email' autoComplete='email' required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field
+          label='Password, 8 or more characters'
+          id='password'
+          type='password'
+          autoComplete='new-password'
+          minLength={8}
+          maxLength={128}
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {signUp.error && (
+          <p className='wrong' role='alert'>
+            {signUp.error.message}
+          </p>
+        )}
+        <button type='submit' className='word solid' disabled={signUp.isPending}>
+          {signUp.isPending ? 'Creating your account' : 'Create account'}
+        </button>
+      </form>
+      <p className='after'>
+        Already have one? <Link to='/sign-in'>Sign in</Link>
+      </p>
+    </FormPage>
   );
 }

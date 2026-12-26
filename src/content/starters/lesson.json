@@ -1,0 +1,27 @@
+{
+  "title": "Plan a lesson",
+  "about": "The question, the first 5 minutes, what they’ll do, and how you’ll know.",
+  "things": [
+    {"text": "Today’s question", "at": [40, 20], "size": "l", "ink": "red"},
+    {"text": "Why is the moon sometimes out in the daytime?", "at": [46, 86], "size": "l", "around": "box", "wrap": 420, "tilt": -1, "example": true},
+    {"text": "First 5 minutes", "at": [560, 20], "size": "l"},
+    {"text": "go outside. find it.", "at": [566, 86], "example": true},
+    {"text": "everyone points with 1 arm", "at": [570, 128], "tilt": 1, "example": true},
+    {"text": "They already know", "at": [980, 20], "size": "l", "ink": "blue"},
+    {"text": "it goes around us", "at": [986, 86], "ink": "blue", "example": true},
+    {"text": "it has phases", "at": [990, 128], "ink": "blue", "example": true},
+    {"text": "“it’s only out at night”", "at": [984, 170], "struck": true, "example": true},
+    {"id": "do", "text": "They do", "at": [40, 290], "size": "l", "ink": "green"},
+    {"text": "1. lamp = sun, ball = moon, head = Earth", "at": [46, 356], "ink": "green", "wrap": 260, "example": true},
+    {"text": "2. turn until it’s “noon”", "at": [50, 424], "ink": "green", "example": true},
+    {"text": "3. draw what they see", "at": [48, 466], "ink": "green", "tilt": -1, "example": true},
+    {"text": "Bring", "at": [480, 290], "size": "l"},
+    {"text": "6 lamps", "at": [486, 356], "example": true},
+    {"text": "24 foam balls", "at": [490, 398], "example": true},
+    {"text": "tape!!", "at": [600, 358], "ink": "red", "tilt": -4, "example": true},
+    {"text": "I’ll know they got it if", "at": [820, 290], "size": "l"},
+    {"text": "they can predict tomorrow", "at": [826, 356], "example": true},
+    {"text": "If there’s time", "at": [820, 460], "size": "l", "ink": "blue"},
+    {"text": "what would an eclipse look like?", "at": [826, 526], "ink": "blue", "example": true}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Choose 1",
+  "about": "Put every option up, cross out the wrong ones, and keep the reason.",
+  "things": [
+    {"text": "Which one?", "at": [40, 20], "size": "xl", "tilt": -1},
+    {"text": "Where do we hold the reunion?", "at": [60, 120], "ink": "blue", "example": true},
+    {"text": "Options", "at": [40, 220], "size": "l"},
+    {"id": "o1", "text": "the lake house", "at": [46, 286], "example": true},
+    {"id": "o2", "text": "Grandma’s yard", "at": [50, 328], "ink": "green", "around": "oval", "example": true},
+    {"text": "a restaurant", "at": [48, 410], "struck": true, "example": true},
+    {"text": "zoo", "at": [52, 452], "struck": true, "tilt": -3, "example": true},
+    {"text": "bowling", "at": [120, 454], "struck": true, "example": true},
+    {"text": "It has to", "at": [420, 220], "size": "l", "ink": "red"},
+    {"text": "fit 40 people", "at": [426, 286], "ink": "red", "example": true},
+    {"text": "cost under $500", "at": [430, 328], "ink": "red", "example": true},
+    {"text": "have shade", "at": [424, 370], "ink": "red", "tilt": 1, "example": true},
+    {"text": "For", "at": [760, 220], "size": "l", "ink": "green"},
+    {"text": "free!", "at": [766, 286], "ink": "green", "example": true},
+    {"text": "she’ll make the beans", "at": [770, 328], "ink": "green", "example": true},
+    {"text": "Against", "at": [1040, 220], "size": "l"},
+    {"text": "1 bathroom", "at": [1046, 286], "example": true},
+    {"text": "the dog", "at": [1050, 328], "tilt": -2, "example": true},
+    {"id": "we", "text": "We choose", "at": [560, 500], "size": "l"},
+    {"id": "win", "text": "Grandma’s yard, August 8. Rent a 2nd bathroom.", "at": [800, 490], "size": "l", "ink": "green", "around": "box", "wrap": 420, "tilt": -1, "example": true},
+    {"arrow": ["we", "win"], "ink": "green", "example": true}
+  ]
+}

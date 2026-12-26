@@ -7,6 +7,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { db } from '~/db';
 import * as schema from '~/db/schema';
 import { sendAuthEmail } from '~/lib/auth-email';
+import { spendEmail } from '~/server/boards.server';
 import { verifyImportedPassword } from '~/lib/imported-password';
 
 export const auth = betterAuth({
@@ -29,7 +30,11 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 3,
+      // Codes confirm an address or reset a password. They never sign in.
+      disableSignUp: true,
       async sendVerificationOTP({ email, otp, type }) {
+        if (type === 'sign-in') throw new Error('Sign in with a password.');
+        await spendEmail(db);
         await sendAuthEmail({
           email,
           otp,
