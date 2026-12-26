@@ -9,9 +9,12 @@ import { isLive, type Item } from './types';
 import {
   dropBoard,
   listCards,
+  moveBoard,
   newBoardId,
   readBoard,
+  readMoved,
   writeBoard,
+  writeMoved,
   writePhoto,
   type BoardRecord,
   type Card
@@ -38,9 +41,34 @@ const blank = (id: string, title: string, items: Item[]): BoardRecord => ({
 const kept = async <T>(work: Promise<T>): Promise<T | undefined> =>
   work.catch(() => undefined);
 
-/** A board that came with the app, or this browser's own copy of it. */
-export async function openContent(id: string, content: BoardContent): Promise<BoardRecord> {
+/**
+ * A board that came with the app, or this browser's own copy of it. If that
+ * copy moved to the person's account, this is the copy in the account.
+ */
+export async function openContent(id: string, content: BoardContent, userId: string | null): Promise<BoardRecord> {
+  const note = await kept(readMoved(id));
+  if (note && note.userId === userId)
+    try {
+      return await openBoard(note.movedTo, userId);
+    } catch (error) {
+      if (!(error instanceof Closed)) throw error;
+      // It was deleted from the account.
+      await kept(dropBoard(id));
+    }
   return (await kept(readBoard(id))) ?? blank(id, content.title, build(content));
+}
+/** After "Start this board over": the account keeps its copy, this address starts fresh. */
+export async function letGo(id: string) {
+  if (await kept(readMoved(id))) await kept(dropBoard(id));
+}
+/** What to tell someone at the address a board moved away from, once. */
+export async function newsOfMove(id: string, userId: string | null): Promise<{ to: string; signedIn: boolean } | null> {
+  const note = await kept(readMoved(id));
+  if (!note || (userId && note.userId !== userId)) return null;
+  const who = userId ? 'in' : 'out';
+  if (note.told[who]) return null;
+  await kept(writeMoved({ ...note, told: { ...note.told, [who]: true } }));
+  return { to: note.movedTo, signedIn: Boolean(userId) };
 }
 export const freshContent = (id: string, content: BoardContent) =>
   blank(id, content.title, build(content));
@@ -122,10 +150,31 @@ export async function makeFromFile(file: BoardFile, userId?: string | null): Pro
  * Puts a board from this browser in an account. The board stays here until the
  * server has all of it, so nothing is lost if this stops halfway.
  */
-export async function adopt(record: BoardRecord, userId: string): Promise<BoardRecord> {
+export async function adopt(
+  record: BoardRecord,
+  userId: string,
+  /** Brings the record up to date, just before it moves. */
+  latest?: () => void | Promise<void>
+): Promise<BoardRecord> {
+  return alone(async () => {
+    // Another tab may have moved it a moment ago.
+    const note = await kept(readMoved(record.id));
+    if (note?.userId === userId) return openBoard(note.movedTo, userId);
+    return move(record, userId, latest);
+  });
+}
+/** One move at a time, over all tabs, so a board can't end up in the account twice. */
+const alone = <T>(work: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks
+    ? (navigator.locks.request('sprawl-move', work) as Promise<T>)
+    : work();
+
+async function move(record: BoardRecord, userId: string, latest?: () => void | Promise<void>): Promise<BoardRecord> {
   // Boards that came with the app share their ID with everyone's copy.
   const own = /^(first|sample-.*)$/.test(record.id) ? newBoardId() : record.id;
   const { id } = await ask(claimBoard({ data: { id: own, title: record.title } }));
+  // Only now, so that what was drawn while the server answered comes along.
+  await latest?.();
   const at = Date.now();
   const next: BoardRecord = {
     ...record,
@@ -142,9 +191,34 @@ export async function adopt(record: BoardRecord, userId: string): Promise<BoardR
     })),
     settled: record.recs.map(({ item }) => [item.id, null])
   };
-  await writeBoard(next);
-  if (id !== record.id) await dropBoard(record.id);
+  left.add(record);
+  try {
+    if (id === record.id) await writeBoard(next);
+    else await moveBoard(next, { id: record.id, movedTo: id, userId, told: {} });
+  } catch (error) {
+    left.delete(record);
+    throw error;
+  }
+  hearers.forEach((hear) => hear(record.id));
+  moves?.postMessage(record.id);
   return next;
+}
+/** Records that are no longer the board: an open page must not save them again. */
+const left = new WeakSet<BoardRecord>();
+const hearers = new Set<(id: string) => void>();
+/** Reaches other tabs that show the same board. */
+const moves =
+  typeof window === 'undefined' || typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('sprawl-moves');
+moves?.addEventListener('message', (e) => hearers.forEach((hear) => hear(e.data as string)));
+/** Calls back when something else moved this board to an account. */
+export function onMoved(record: BoardRecord, then: () => void) {
+  const hear = (id: string) => {
+    if (id !== record.id || record.home !== 'here') return;
+    left.add(record);
+    then();
+  };
+  hearers.add(hear);
+  return () => void hearers.delete(hear);
 }
 
 export function docFrom(record: BoardRecord): Doc {
@@ -157,7 +231,8 @@ export function docFrom(record: BoardRecord): Doc {
   doc.canEdit = record.role !== 'look';
   return doc;
 }
-export async function store(doc: Doc, record: BoardRecord) {
+/** Writes down what is on an open board. */
+export function snapshot(doc: Doc, record: BoardRecord) {
   const live = doc.live();
   Object.assign(record, {
     title: doc.title,
@@ -168,16 +243,20 @@ export async function store(doc: Doc, record: BoardRecord) {
     ),
     ...doc.waiting()
   });
+}
+export async function store(doc: Doc, record: BoardRecord) {
+  if (left.has(record)) return;
+  snapshot(doc, record);
   await writeBoard(record);
 }
 
 /**
  * After signing in: every board made in this browser moves to the account.
- * Returns how many moved and how many still have to.
+ * Returns which ones moved and how many still have to.
  */
-export async function moveIn(userId: string): Promise<{ moved: number; left: number }> {
-  let moved = 0;
-  let left = 0;
+export async function moveIn(userId: string): Promise<{ moved: { id: string; title: string }[]; waiting: number }> {
+  const moved: { id: string; title: string }[] = [];
+  let waiting = 0;
   for (const card of await listCards()) {
     const mine = card.home === 'here' && card.touched;
     const unfinished = card.home === 'account' && card.userId === userId && card.waiting > 0;
@@ -185,7 +264,11 @@ export async function moveIn(userId: string): Promise<{ moved: number; left: num
     try {
       let record = await readBoard(card.id);
       if (!record) continue;
-      if (mine) record = await adopt(record, userId);
+      if (mine) {
+        const found = record;
+        // The board may be open and drawn on while this runs.
+        record = await adopt(found, userId, async () => void Object.assign(found, await readBoard(card.id)));
+      }
       const doc = docFrom(record);
       const sync = new Sync(doc, record);
       sync.signedIn = true;
@@ -193,13 +276,13 @@ export async function moveIn(userId: string): Promise<{ moved: number; left: num
         await sync.exchange();
         await store(doc, record);
       }
-      if (doc.pending.length) left++;
-      else moved++;
+      if (doc.pending.length) waiting++;
+      else if (mine) moved.push({ id: record.id, title: record.title });
     } catch {
-      left++;
+      waiting++;
     }
   }
-  return { moved, left };
+  return { moved, waiting };
 }
 
 /** Before signing out: the account's boards leave this browser. */

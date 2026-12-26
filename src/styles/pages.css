@@ -324,3 +324,8 @@
     padding: 14px 16px;
   }
 }
+
+.arrived .message {
+  margin: 4px 0 18px;
+  padding: 2px 0 2px 12px;
+}

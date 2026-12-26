@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { Field, FormPage } from '~/components/Page';
 import { config } from '~/config';
 import { track } from '~/lib/analytics';
-import { authClient } from '~/lib/auth-client';
+import { authClient, useSession } from '~/lib/auth-client';
+import { backSearch } from '~/lib/back-to-share';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/sign-up')({
+  validateSearch: backSearch,
   head: () => seo({ title: `Create a ${config.name} account`, noindex: true }),
   component: SignUp
 });
 
 function SignUp() {
+  const { board } = Route.useSearch();
+  const session = useSession();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,17 +30,24 @@ function SignUp() {
             ? 'There’s already an account with this email. Sign in instead.'
             : (error.message ?? 'The account couldn’t be made. Try again.')
         );
+      // Someone on the way to share goes straight back; the panel offers to confirm later.
+      if (board) return session.refetch();
       // The account works right away; the code only confirms the address.
       await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' }).catch(() => {});
     },
     onSuccess: () => {
       track('signup_completed', { method: 'password' });
+      if (board) return navigate({ to: board, search: { share: 'open' } });
       return navigate({ to: '/confirm-email', search: { sent: true } });
     }
   });
   return (
     <FormPage title='Create an account'>
-      <p>It adds your other devices and shared boards. Every board in this browser comes along.</p>
+      {board ? (
+        <p>Sharing needs an account, so that you can turn links off again. Next, you’re back on your board with its links. People you share with don’t need an account.</p>
+      ) : (
+        <p>It adds your other devices and shared boards. Every board in this browser comes along.</p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -66,7 +77,16 @@ function SignUp() {
         </button>
       </form>
       <p className='after'>
-        Already have one? <Link to='/sign-in'>Sign in</Link>
+        Already have one?{' '}
+        <Link to='/sign-in' search={{ board }}>
+          Sign in
+        </Link>
+        {board && (
+          <>
+            <br />
+            <Link to={board}>Back to the board</Link>
+          </>
+        )}
       </p>
     </FormPage>
   );

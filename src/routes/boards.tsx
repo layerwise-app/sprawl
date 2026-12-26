@@ -7,6 +7,7 @@ import { dropBoard } from '~/board/shelf';
 import { ask } from '~/board/sync';
 import { DialogFrame } from '~/components/board/Share';
 import { Preview } from '~/components/board/Preview';
+import { MovedIn } from '~/components/MovedIn';
 import { Page } from '~/components/Page';
 import { config } from '~/config';
 import { signOut, useSession } from '~/lib/auth-client';
@@ -32,7 +33,7 @@ function Boards() {
   const navigate = useNavigate();
   const [boards, setBoards] = useState<{ list: ListedBoard[]; offline: boolean } | null>(null);
   const [problem, setProblem] = useState('');
-  const [moving, setMoving] = useState('');
+  const [arrived, setArrived] = useState<{ id: string; title: string }[]>([]);
   const [doomed, setDoomed] = useState<ListedBoard | null>(null);
   const opener = useRef<HTMLInputElement>(null);
 
@@ -44,11 +45,11 @@ function Boards() {
       await load();
       if (!user) return;
       // Boards made before signing in, or before a lost connection.
-      const { moved, left } = await moveIn(user.id);
+      const { moved, waiting } = await moveIn(user.id);
       if (!current) return;
-      if (moved) setMoving(`${count(moved, 'board')} from this browser ${moved === 1 ? 'is' : 'are'} now in your account.`);
-      if (left) setProblem(`${count(left, 'board')} couldn’t be moved to your account yet. ${left === 1 ? 'It is' : 'They are'} safe in this browser, and this page tries again next time.`);
-      if (moved || left) await load();
+      setArrived(moved);
+      if (waiting) setProblem(`${count(waiting, 'board')} couldn’t be saved to your account yet. ${waiting === 1 ? 'It is' : 'They are'} safe in this browser, and this page tries again next time.`);
+      if (moved.length || waiting) await load();
     })().catch(() => current && setProblem('Your boards couldn’t be listed. Reload the page to try again.'));
     return () => {
       current = false;
@@ -104,7 +105,7 @@ function Boards() {
         </div>
         <div role='status'>
           {problem && <p className='message bad'>{problem}</p>}
-          {moving && <p className='message good'>{moving}</p>}
+          <MovedIn boards={arrived} />
           {boards?.offline && <p className='message'>There’s no connection. These are the boards in this browser.</p>}
         </div>
         {!boards ? (
@@ -202,7 +203,7 @@ function Boards() {
                     return;
                   }
                   await signOut();
-                  setMoving('');
+                  setArrived([]);
                 }}
               >
                 Sign out

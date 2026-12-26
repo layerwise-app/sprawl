@@ -4,10 +4,12 @@ import { Wall } from '~/components/board/Wall';
 import { welcome } from '~/board/content';
 import { freshContent, openContent } from '~/board/library';
 import { config } from '~/config';
+import { shareSearch } from '~/lib/back-to-share';
 import { site, siteUrl } from '~/lib/site';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/')({
+  validateSearch: shareSearch,
   head: () =>
     seo({
       title: `${config.name}: a whiteboard that can tidy itself`,
@@ -33,7 +35,7 @@ function Home() {
     <BoardScreen
       name='first'
       heading={`${config.name}. ${config.tagline}`}
-      open={() => openContent('first', first())}
+      open={(userId) => openContent('first', first(), userId)}
       startOver={() => freshContent('first', first())}
       wall={<Wall />}
     />

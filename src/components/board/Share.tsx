@@ -25,34 +25,40 @@ export function DialogFrame({ title, children, onClose }: { title: string; child
   );
 }
 
-export function Share({ boardId, viewer, isOwner, onClose }: { boardId: string; viewer: Viewer; isOwner: boolean; onClose: () => void }) {
-  if (!viewer)
-    return (
-      <DialogFrame title='Share this board' onClose={onClose}>
-        <p>
-          Sharing needs an account, so that you can turn links off again. Your boards in this browser come along. People you share with don’t need
-          one.
-        </p>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Link to='/sign-up' className='word solid'>
-            Create an account
-          </Link>
-          <Link to='/sign-in' className='word lined'>
-            Sign in
-          </Link>
-        </div>
-      </DialogFrame>
-    );
-  if (!isOwner)
+export function Share({
+  boardId,
+  viewer,
+  isOwner,
+  movedTitle,
+  onClose
+}: {
+  boardId: string;
+  viewer: Viewer;
+  isOwner: boolean;
+  /** Set when pressing Share just moved the board to the account. */
+  movedTitle?: string;
+  onClose: () => void;
+}) {
+  if (!isOwner || !viewer)
     return (
       <DialogFrame title='Share this board' onClose={onClose}>
         <p>Only the board’s owner can make and turn off links. You can send the link you came in with.</p>
       </DialogFrame>
     );
-  return <OwnerShare boardId={boardId} viewer={viewer} onClose={onClose} />;
+  return <OwnerShare boardId={boardId} viewer={viewer} movedTitle={movedTitle} onClose={onClose} />;
 }
 
-function OwnerShare({ boardId, viewer, onClose }: { boardId: string; viewer: NonNullable<Viewer>; onClose: () => void }) {
+function OwnerShare({
+  boardId,
+  viewer,
+  movedTitle,
+  onClose
+}: {
+  boardId: string;
+  viewer: NonNullable<Viewer>;
+  movedTitle?: string;
+  onClose: () => void;
+}) {
   const [links, setLinks] = useState<Links | null>(null);
   const [problem, setProblem] = useState('');
   const [done, setDone] = useState('');
@@ -128,6 +134,11 @@ function OwnerShare({ boardId, viewer, onClose }: { boardId: string; viewer: Non
 
   return (
     <DialogFrame title='Share this board' onClose={onClose}>
+      {movedTitle && (
+        <p>
+          “{movedTitle}” is now in your account, at its own address. Find it later in <Link to='/boards'>Your boards</Link>.
+        </p>
+      )}
       <p>Anyone with a link can open the board without an account.</p>
       {row('edit', 'Link to edit', 'People draw, write, and move things. They give a name first.')}
       {row('look', 'Link to look', 'People see the board and can walk through it. They can’t change anything.')}

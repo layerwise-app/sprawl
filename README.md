@@ -12,10 +12,16 @@ a map, columns, or a timeline, and another puts the mess back exactly as it was.
 pnpm check-types   # TypeScript
 pnpm lint          # oxlint
 pnpm test          # the rules: tidying, the outline, sharing, files
+pnpm test:browser  # sharing and saving in Chrome; needs SPRAWL_URL
 pnpm build
 pnpm db:generate --name <what_changed>
 pnpm db:migrate
 ```
+
+`pnpm test:browser` needs Google Chrome and a preview that is already up, such as
+`SPRAWL_URL=http://127.0.0.1:5173 pnpm test:browser`. Each run signs up 6 test
+accounts (`share-test-…@example.com`) in the preview's database; delete them
+when you're done.
 
 ## Change the app: `src/config.ts`
 
@@ -110,7 +116,12 @@ To add a photo, put `<name>.webp` (960 pixels wide) and `<name>-480.webp` in
 - **Erasing leaves a smudge** for 20 minutes. Hold it to bring the ink back.
   The spray bottle clears it for good.
 - **Boards stay in the browser** (IndexedDB) and work offline. An account adds
-  other devices and shared links. Signing up moves every board you made.
+  other devices and shared links. Signing up moves every board you made, and the
+  address where you drew it keeps showing it. A stroke is kept the moment it
+  ends.
+- **Share** moves a board to the account first if it has to, then opens the
+  links at the board's own address. Without an account it goes through sign-up
+  and comes back.
 - **Shared boards** send small batches of changes and ask for new ones every 2
   seconds while someone else is there, every 15 seconds when alone, and never
   in a hidden tab. Changes to different things never undo each other. For the

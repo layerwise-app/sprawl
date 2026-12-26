@@ -379,6 +379,12 @@
   line-height: 1.4;
   border-radius: var(--radius);
 }
+.notice .go {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .notice .word {
   color: #fff;
   min-height: 30px;

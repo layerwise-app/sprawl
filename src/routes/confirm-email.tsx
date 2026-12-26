@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { moveIn } from '~/board/library';
+import { MovedIn } from '~/components/MovedIn';
 import { Field, FormPage } from '~/components/Page';
 import { config } from '~/config';
 import { authClient, useSession } from '~/lib/auth-client';
@@ -18,6 +20,12 @@ function Confirm() {
   const session = useSession();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
+  const [arrived, setArrived] = useState<{ id: string; title: string }[]>([]);
+  const userId = session.data?.user.id;
+  // Right after signing up, the boards in this browser come along.
+  useEffect(() => {
+    if (userId) void moveIn(userId).then(({ moved }) => moved.length && setArrived(moved), () => {});
+  }, [userId]);
   const email = session.data?.user.email ?? '';
   const send = useMutation({
     mutationFn: async () => {
@@ -53,6 +61,9 @@ function Confirm() {
   const waiting = sent || send.isSuccess;
   return (
     <FormPage title='Confirm your address'>
+      <div role='status' className='arrived'>
+        <MovedIn boards={arrived} />
+      </div>
       <p>
         {waiting ? `We sent a 6-digit code to ${email}. It lasts 5 minutes.` : `We’ll send a 6-digit code to ${email}.`} You need this only to invite people by email.
       </p>

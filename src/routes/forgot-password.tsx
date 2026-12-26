@@ -5,14 +5,17 @@ import { Field, FormPage } from '~/components/Page';
 import { config } from '~/config';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
+import { backSearch } from '~/lib/back-to-share';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/forgot-password')({
+  validateSearch: backSearch,
   head: () => seo({ title: `Reset your ${config.name} password`, noindex: true }),
   component: Forgot
 });
 
 function Forgot() {
+  const { board } = Route.useSearch();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -38,7 +41,7 @@ function Forgot() {
     return (
       <FormPage title='Your password is changed'>
         <p>Use the new one from now on.</p>
-        <Link to='/sign-in'>Sign in</Link>
+        <Link to='/sign-in' search={{ board }}>Sign in</Link>
       </FormPage>
     );
   return (
@@ -89,7 +92,7 @@ function Forgot() {
             </button>
           </form>
           <p className='after'>
-            <Link to='/sign-in'>Back to sign in</Link>
+            <Link to='/sign-in' search={{ board }}>Back to sign in</Link>
           </p>
         </>
       )}

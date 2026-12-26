@@ -1,15 +1,16 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { DropdownMenu } from 'radix-ui';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { App, type AppState, type Tool } from '~/board/app';
 import { readFile } from '~/board/file';
-import { adopt, docFrom, isOn, makeBoard, makeFromFile, placeOfBoard, store } from '~/board/library';
+import { adopt, docFrom, isOn, letGo, makeBoard, makeFromFile, newsOfMove, onMoved, placeOfBoard, snapshot, store } from '~/board/library';
 import { cleanPhoto, keepLocally, photoBlob } from '~/board/photos';
 import type { BoardRecord } from '~/board/shelf';
 import { Closed, Sync, type Status } from '~/board/sync';
 import { META_ID, type Size, type TidyKind } from '~/board/types';
 import { config, type Ink } from '~/config';
 import { useSession } from '~/lib/auth-client';
+import type { ShareSearch } from '~/lib/back-to-share';
 import type { Person } from '~/server/boards.server';
 import { Outline, useRevision } from './Outline';
 import { saveAs, type Format } from './save';
@@ -31,13 +32,18 @@ type Props = {
   startOver?: () => BoardRecord;
 };
 
+/** A message on the board, with a way on where there is one. */
+type Notice = string | { text: string; to: string; go: string };
+
 type Ready = { app: App; record: BoardRecord; sync: Sync | null };
 
 export function BoardScreen({ open, name, heading, wall, startOver }: Props) {
   const session = useSession();
   const viewer = session.data?.user ?? null;
   const userId = viewer?.id ?? null;
+  const { share: wanted } = useSearch({ strict: false }) as ShareSearch;
   const [record, setRecord] = useState<BoardRecord | null>(null);
+  const [news, setNews] = useState<Notice>('');
   const [problem, setProblem] = useState<{ text: string; closed: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -46,8 +52,20 @@ export function BoardScreen({ open, name, heading, wall, startOver }: Props) {
     let current = true;
     setRecord(null);
     setProblem(null);
-    open(userId).then(
-      (found) => current && setRecord(found),
+    const isPublic = Boolean(startOver);
+    void (async () => {
+      const found = await open(userId);
+      const moved = isPublic && !wanted ? await newsOfMove(name, userId) : null;
+      if (!current) return;
+      setNews(
+        !moved
+          ? ''
+          : moved.signedIn
+            ? { text: 'This board is in your account now.', to: `/b/${moved.to}`, go: 'Open it at its own address' }
+            : { text: 'The board you drew here is in your account.', to: '/sign-in', go: 'Sign in to open it' }
+      );
+      setRecord(found);
+    })().catch(
       (error: unknown) =>
         current &&
         setProblem({
@@ -73,7 +91,17 @@ export function BoardScreen({ open, name, heading, wall, startOver }: Props) {
           setRecord(next);
           setAttempt((n) => n + 1);
         }}
-        startOver={startOver}
+        onReopen={() => setAttempt((n) => n + 1)}
+        startOver={
+          startOver &&
+          (() => {
+            void letGo(name);
+            return startOver();
+          })
+        }
+        onClosed={() => void letGo(name)}
+        news={news}
+        wanted={wanted}
       />
     );
   return (
@@ -120,13 +148,23 @@ function Board({
   wall,
   heading,
   onRecord,
-  startOver
+  onReopen,
+  onClosed,
+  startOver,
+  news,
+  wanted
 }: {
   record: BoardRecord;
   viewer: Viewer;
   wall?: React.ReactNode;
   heading: string;
   onRecord: (next: BoardRecord) => void;
+  /** Something else changed where this board is kept. */
+  onReopen: () => void;
+  onClosed: () => void;
+  news: Notice;
+  /** Someone pressed Share before the board got here. */
+  wanted: ShareSearch['share'];
   startOver?: () => BoardRecord;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -135,7 +173,10 @@ function Board({
   const [status, setStatus] = useState<Status>('saved');
   const [closed, setClosed] = useState('');
   const [people, setPeople] = useState<Person[]>([]);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<Notice>(news);
+  const [justMoved, setJustMoved] = useState(false);
+  const sharing = useRef(false);
+  const navigate = useNavigate();
   const [role, setRole] = useState(record.role);
   const [outline, setOutline] = useState(false);
   const [dialog, setDialog] = useState<'share' | 'keys' | null>(null);
@@ -154,7 +195,9 @@ function Board({
     const sync = record.home === 'here' ? null : new Sync(doc, record, {
       status: (next, message) => {
         setStatus(next);
-        if (next === 'closed') setClosed(message ?? '');
+        if (next !== 'closed') return;
+        setClosed(message ?? '');
+        onClosed();
       },
       people: (list) => {
         setPeople(list);
@@ -219,11 +262,21 @@ function Board({
         app.rememberOwn(ids);
       }
       if (!record.touched) return;
-      if (!timer) timer = window.setTimeout(save, 400);
+      // Writing and other people's changes come in a stream; everything else is kept at once.
+      if (mine && !app.state.editing) void save();
+      else if (!timer) timer = window.setTimeout(save, 400);
     });
     const leave = () => {
-      if (timer) void save();
+      if (!timer && !again) return;
+      clearTimeout(timer);
+      timer = 0;
+      again = false;
+      // Not after a save that is still running: there may be no later.
+      void store(doc, record).catch(() => {});
     };
+    const stopHearing = onMoved(record, () => {
+      if (!sharing.current) onReopen();
+    });
     window.addEventListener('pagehide', leave);
     document.addEventListener('visibilitychange', leave);
     if (sync) {
@@ -234,7 +287,8 @@ function Board({
     setReady({ app, record, sync });
     return () => {
       stop();
-      if (timer) void save();
+      stopHearing();
+      leave();
       window.removeEventListener('pagehide', leave);
       document.removeEventListener('visibilitychange', leave);
       sync?.stop();
@@ -246,19 +300,54 @@ function Board({
 
   const app = ready?.app;
   const share = useCallback(async () => {
-    if (!viewer || record.home !== 'here' || !app) {
+    if (!app || sharing.current) return;
+    if (record.home !== 'here') {
       setDialog('share');
       return;
     }
-    // Signed in, but this board was never moved: do it now.
-    try {
-      await store(app.doc, record);
-      const moved = await adopt(record, viewer.id);
-      onRecord(moved);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'The board couldn’t be saved to your account.');
+    if (!viewer) {
+      try {
+        if (record.touched) await store(app.doc, record);
+      } catch {
+        // Signing up would leave the board behind.
+        setNotice('This browser isn’t keeping your changes, so the board can’t be shared from here. Save it as a board file first.');
+        return;
+      }
+      await navigate({ to: '/sign-up', search: { board: placeOfBoard(record) } });
+      return;
     }
-  }, [app, viewer, record, onRecord]);
+    // Links need a board in the account: move it, and open the panel there.
+    sharing.current = true;
+    app.say('Getting the board ready to share');
+    try {
+      const moved = await adopt(record, viewer.id, () => {
+        snapshot(app.doc, record);
+        app.doc.canEdit = false;
+      });
+      await navigate({ to: '/b/$id', params: { id: moved.id }, search: { share: 'moved' }, replace: Boolean(wanted) });
+      if (moved.id === record.id) onRecord(moved);
+    } catch (error) {
+      app.doc.canEdit = true;
+      setNotice(`This board can’t be shared yet. ${error instanceof Error ? error.message : 'It couldn’t be saved to your account.'}`);
+      if (wanted) await navigate({ to: '.', search: {}, replace: true });
+    } finally {
+      sharing.current = false;
+    }
+  }, [app, viewer, record, onRecord, navigate, wanted]);
+
+  // Back from signing up, or at the board's new address: finish what Share began.
+  useEffect(() => {
+    if (!app || !wanted) return;
+    if (viewer && record.home === 'here') {
+      void share();
+      return;
+    }
+    if (viewer) {
+      setJustMoved(wanted === 'moved');
+      setDialog('share');
+    }
+    void navigate({ to: '.', search: {}, replace: true });
+  }, [app, wanted]);
 
   // Copy, cut, paste, undo, and files dropped on the board.
   useEffect(() => {
@@ -342,7 +431,8 @@ function Board({
   }, [app]);
 
   useEffect(() => {
-    if (!notice) return;
+    // A message with a link stays until it's used or closed.
+    if (!notice || typeof notice !== 'string') return;
     const timer = window.setTimeout(() => setNotice(''), 7000);
     return () => clearTimeout(timer);
   }, [notice]);
@@ -416,7 +506,16 @@ function Board({
         )}
         {notice && (
           <div className='notice' role='alert'>
-            {notice}
+            {typeof notice === 'string' ? (
+              notice
+            ) : (
+              <span>
+                {notice.text}{' '}
+                <Link to={notice.to} className='go'>
+                  {notice.go}
+                </Link>
+              </span>
+            )}
             <button type='button' className='word' onClick={() => setNotice('')}>
               Close
             </button>
@@ -453,7 +552,11 @@ function Board({
           boardId={record.id}
           viewer={viewer}
           isOwner={record.home === 'account'}
-          onClose={() => setDialog(null)}
+          movedTitle={justMoved ? record.title : undefined}
+          onClose={() => {
+            setDialog(null);
+            setJustMoved(false);
+          }}
         />
       )}
       {dialog === 'keys' && <Shortcuts onClose={() => setDialog(null)} />}
@@ -553,7 +656,9 @@ function Top({
           ? 'Saving'
           : role === 'look'
             ? 'You can look, not change'
-            : 'Saved';
+            : record.home === 'account'
+              ? 'Saved in your account'
+              : 'Saved';
   const save = (format: Format) => {
     saveAs(app, format, headers).then(
       (text) => app.say(text),

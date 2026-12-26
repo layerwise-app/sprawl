@@ -20,6 +20,14 @@ export type Record_ = {
   /** False until someone changes a board that came with the app. */
   touched: boolean;
 };
+/** Left where a board was when it moved to an account. */
+export type Moved = {
+  id: string;
+  movedTo: string;
+  userId: string;
+  /** Whether someone was told here, signed in and signed out. */
+  told: { in?: boolean; out?: boolean };
+};
 export type Card = Omit<Record_, 'recs' | 'pending' | 'settled' | 'me'> & {
   waiting: number;
 };
@@ -52,20 +60,40 @@ async function run<T>(
     const request = work(tx);
     tx.oncomplete = () => done((request ? request.result : undefined) as T);
     tx.onerror = tx.onabort = () => fail(tx.error);
+    // Without this, a page that closes right now could take the write with it.
+    if (mode === 'readwrite') tx.commit?.();
   });
 }
 
-export const readBoard = (id: string) =>
-  run<Record_ | undefined>(['boards'], 'readonly', (tx) =>
-    tx.objectStore('boards').get(id)
-  );
+const read = (id: string) =>
+  run<Record_ | Moved | undefined>(['boards'], 'readonly', (tx) => tx.objectStore('boards').get(id));
+export const readBoard = async (id: string): Promise<Record_ | undefined> => {
+  const found = await read(id);
+  return found && 'movedTo' in found ? undefined : found;
+};
+export const readMoved = async (id: string): Promise<Moved | undefined> => {
+  const found = await read(id);
+  return found && 'movedTo' in found ? found : undefined;
+};
+export const writeMoved = (note: Moved) =>
+  run<void>(['boards'], 'readwrite', (tx) => {
+    tx.objectStore('boards').put(note);
+  });
 export const listCards = () =>
   run<Card[]>(['cards'], 'readonly', (tx) => tx.objectStore('cards').getAll());
+const put = (tx: IDBTransaction, record: Record_) => {
+  const { recs: _recs, pending, settled: _settled, me: _me, ...card } = record;
+  tx.objectStore('boards').put(record);
+  tx.objectStore('cards').put({ ...card, waiting: pending.length });
+};
 export const writeBoard = (record: Record_) =>
+  run<void>(['boards', 'cards'], 'readwrite', (tx) => put(tx, record));
+/** Puts a board under its new ID and a note under the old one, in 1 step. */
+export const moveBoard = (record: Record_, note: Moved) =>
   run<void>(['boards', 'cards'], 'readwrite', (tx) => {
-    const { recs: _recs, pending, settled: _settled, me: _me, ...card } = record;
-    tx.objectStore('boards').put(record);
-    tx.objectStore('cards').put({ ...card, waiting: pending.length });
+    put(tx, record);
+    tx.objectStore('boards').put(note);
+    tx.objectStore('cards').delete(note.id);
   });
 export const dropBoard = (id: string) =>
   run<void>(['boards', 'cards'], 'readwrite', (tx) => {
